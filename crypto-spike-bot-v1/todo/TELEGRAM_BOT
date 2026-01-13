@@ -1,0 +1,9 @@
+vai su BotFather
+/mybots-->seleziona bot -->API TOKEN -->sostituisci qui sotto:
+  https://api.telegram.org/botXXXXXXXXXX/getUpdates
+
+--ESEMPIO
+--  https://api.telegram.org/bot8362950710:AAG_9Kkm5eSDXxzrObcE8AvQzTxZYmI-UTg/getUpdates
+--risposta-_>trova id_chat -->1131730518
+{"ok":true,"result":[{"update_id":59709956,
+"message":{"message_id":4,"from":{"id":1131730518,"is_bot":false,"first_name":"GLuca","last_name":"Des","username":"marco5680","language_code":"it"},"chat":{"id":1131730518,"first_name":"GLuca","last_name":"Des","username":"marco5680","type":"private"},"date":1768326639,"text":"/token","entities":[{"offset":0,"length":6,"type":"bot_command"}]}}]}

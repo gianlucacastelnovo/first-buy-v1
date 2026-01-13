@@ -1,0 +1,27 @@
+windows:
+  - 10s
+  - 30s
+E supponiamo:
+
+rust
+Copia codice
+BTC  -> 43000  (30s fa)
+BTC  -> 43500  (10s fa)
+BTC  -> 44200  (adesso)
+Il bot calcola:
+
+Δ10s:
+
+matlab
+Copia codice
+(44200 - 43500) / 43500 * 100 ≈ +1.61%
+Δ30s:
+
+matlab
+Copia codice
+(44200 - 43000) / 43000 * 100 ≈ +2.79%
+
+spike: 2.0
+
+→ in 10s NO spike
+→ in 30s SPIKE

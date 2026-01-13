@@ -1,0 +1,75 @@
+symbols:
+#  - PLUME
+#  - OM
+  - TIA
+  - SOL
+  - FET
+  - ETC
+  - PENDLE
+  - UNI
+#  - NIGHT
+  - LTC
+  - DASH
+  - DOT
+#  - CRO
+  - ONDO
+  - NEAR
+  - APTOS
+  - SUI
+  - ENJ
+  - ICP
+  - LINK
+  - SEI
+  - PEPE
+  - XRP
+  - TAO
+  - ZBT
+  - BTC
+  - BCH
+  - ETH
+  - TRUMP
+
+thresholds:
+  spike: 0.25   # percent
+  dump: -0.25  # percent
+
+windows:
+    #- 10s
+    - 30s
+
+timing:
+ reconnect_delay: 5s #ogni quanto conenttersi a Binance
+ 
+spike_filter:
+   default:
+     cooldown: 10s
+     increment: 0.1
+
+   symbols:
+     PEPE:
+       cooldown: 20s
+       increment: 0.3
+
+     SOL:
+       cooldown: 40s
+       increment: 0.4
+
+     LINK:
+       cooldown: 60s
+       increment: 0.5
+
+     BTC:
+       cooldown: 120s
+       increment: 0.5
+
+telegram:
+  token: "8362950710:AAG_9Kkm5eSDXxzrObcE8AvQzTxZYmI-UTg"
+  chat_id: "1131730518"
+
+debug:
+    console_book: false   # stampa BID/ASK/Vol su console
+    console_tick: false  # stampa tick WS
+    console_spike: true # stampa info spike su console (oltre TG)
+    console_signal: true
+
+  
