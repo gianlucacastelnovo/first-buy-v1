@@ -203,7 +203,14 @@ public class BotEngine {
         tg.send(sb.toString());
     }
 
-    private String fmt(double v) { return String.format("%.3f", v); }
+    private String fmt(double v) {
+        if (v >= 1) return String.format("%.3f", v);
+        if (v >= 0.1) return String.format("%.4f", v);
+        if (v >= 0.01) return String.format("%.5f", v);
+        if (v >= 0.001) return String.format("%.6f", v);
+        if (v >= 0.0001) return String.format("%.7f", v);
+        return String.format("%.8f", v);
+    }
 
     private String fmtVol(Double v) {
         if (v == null) return "-";
