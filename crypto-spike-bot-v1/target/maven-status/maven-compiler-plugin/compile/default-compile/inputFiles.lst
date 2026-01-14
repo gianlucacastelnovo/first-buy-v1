@@ -1,5 +1,6 @@
-C:\work\workspaces\stocks\crypto-spike-bot-v1\src\main\java\com\crypto\bot\core\BotEngine.java
-C:\work\workspaces\stocks\crypto-spike-bot-v1\src\main\java\com\crypto\bot\Main.java
-C:\work\workspaces\stocks\crypto-spike-bot-v1\src\main\java\com\crypto\bot\telegram\TelegramClient.java
-C:\work\workspaces\stocks\crypto-spike-bot-v1\src\main\java\com\crypto\bot\ws\BinanceWS.java
-C:\work\workspaces\stocks\crypto-spike-bot-v1\src\main\java\com\crypto\spike\App.java
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\src\main\java\com\crypto\bot\engine\BotEngine.java
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\src\main\java\com\crypto\bot\Main.java
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\src\main\java\com\crypto\bot\telegram\TelegramClient.java
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\src\main\java\com\crypto\bot\util\MiniJson.java
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\src\main\java\com\crypto\bot\util\PriceHistory.java
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\src\main\java\com\crypto\bot\ws\BinanceWS.java

@@ -8,7 +8,16 @@ import java.util.List;
 import java.util.Map;
 
 public class BotEngine {
+	public static final String RESET = "\u001B[0m";
 
+	public static final String BLACK = "\u001B[30m";
+	public static final String RED = "\u001B[31m";
+	public static final String GREEN = "\u001B[32m";
+	public static final String YELLOW = "\u001B[33m";
+	public static final String BLUE = "\u001B[34m";
+	public static final String PURPLE = "\u001B[35m";
+	public static final String CYAN = "\u001B[36m";
+	public static final String WHITE = "\u001B[37m";
     private final TelegramClient tg;
     private final List<Integer> windowsSec;
 
@@ -98,14 +107,15 @@ public class BotEngine {
         lastSpikePrice.put(symbol, price);
         h.setLastSpikeTime(now);
 
-        if (dbgSignal) 
-        	System.out.println("[SIGNAL] SPIKE " + symbol +
-                " +" + fmt(pct) + "% in " + sec + "s");
+//        if (dbgSignal) 
+//        	System.out.println("[SIGNAL] SPIKE " + symbol +
+//                " +" + fmt(pct) + "% in " + sec + "s");
 
-        if (dbgSpike) System.out.println("[SPIKE] " + symbol +
-                " +" + fmt(pct) + "% in " + sec + "s");
+        if (dbgSpike) System.out.println(CYAN +"[SPIKE] " + symbol +
+                " +" + fmt(pct) + "% in " + sec + "s"+ RESET);
 
-        tg.send("🔥 SPIKE " + symbol +
+
+        tg.send("🟢 SPIKE " + symbol +
                 " +" + fmt(pct) + "% in " + sec + "s");
 
         sendBookInfo(symbol);
@@ -129,13 +139,13 @@ public class BotEngine {
         lastDumpPrice.put(symbol, price);
         h.setLastDumpTime(now);
 
-        if (dbgSignal) System.out.println("[SIGNAL] DUMP " + symbol +
-                " " + fmt(pct) + "% in " + sec + "s");
+//        if (dbgSignal) System.out.println("[SIGNAL] DUMP " + symbol +
+//                " " + fmt(pct) + "% in " + sec + "s");
 
-        if (dbgSpike) System.out.println("[DUMP] " + symbol +
-                " " + fmt(pct) + "% in " + sec + "s");
+        if (dbgSpike) System.out.println(RED +"[DUMP] " + symbol +
+                " " + fmt(pct) + "% in " + sec + "s"+RESET);
 
-        tg.send("💧 DUMP " + symbol +
+        tg.send("🔴 DUMP " + symbol +
                 " " + fmt(pct) + "% in " + sec + "s");
 
         sendBookInfo(symbol);

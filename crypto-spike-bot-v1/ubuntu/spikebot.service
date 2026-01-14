@@ -1,0 +1,14 @@
+[Unit]
+Description=Crypto Spike Bot
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/spikebot
+ExecStart=/usr/bin/java  -jar -Dconfig=config.yaml /opt/spikebot/crypto-spike-lite-1.0.0.jar
+##Restart=always
+##RestartSec=5
+RuntimeMaxSec=1d
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

@@ -70,6 +70,39 @@ debug:
     console_book: false   # stampa BID/ASK/Vol su console
     console_tick: false  # stampa tick WS
     console_spike: true # stampa info spike su console (oltre TG)
-    console_signal: true
+    console_signal: true	
 
+trade_rules:
+ default:
+  buy:
+   spike_count:  3
+   min_vol_usd:  10000
+   min_pressure: 60
+   max_spread_pct: 0.6
+  sell:
+   stop_loss_pct: 2.0
+   take_profit_pct: 5.0
+
+UNIUSDC:
+  buy:
+   spike_count: 2          # override
+   min_vol_usd: 15000      # override
+  sell:
+   take_profit_pct: 6.0    # override
+
+PEPEUSDT:
+   buy:
+    spike_count: 3
+    min_vol_usd: 50000      # PEPE richiede + volume
+    min_pressure: 65
+    max_spread_pct: 1.2
+   sell:
+    stop_loss_pct: 3.0
+    take_profit_pct: 12.0
+
+TAOUSDT:
+   buy:
+    spike_count: 2
+    min_vol_usd: 8000
+    min_pressure: 58
   

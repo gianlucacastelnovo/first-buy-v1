@@ -1,0 +1,33 @@
+
+46.224.193.101
+
+nKdmpAnmPJc4
+	
+//UBUNTU
+apt update
+apt install openjdk-17-jdk -y
+
+mkdir /opt/spikebot
+cd /opt/spikebot
+
+//DOS
+cd 
+scp crypto-spike-lite-1.0.0.jar config.yaml root@46.224.193.101:/opt/spikebot/
+
+java -Dconfig=config.yaml -jar crypto-spike-lite-1.0.0.jar
+
+apt install screen (se chiud schermo va avanti)
+
+
+---come servizio
+nano /etc/systemd/system/spikebot.service
+scp spikebot.service root@46.224.193.101:/etc/systemd/system/spikebot.service
+
+--POI
+systemctl daemon-reload
+systemctl enable spikebot
+systemctl start spikebot
+
+
+
+

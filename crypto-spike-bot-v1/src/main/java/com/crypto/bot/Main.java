@@ -1,17 +1,20 @@
 package com.crypto.bot;
 
-import com.crypto.bot.engine.BotEngine;
-import com.crypto.bot.telegram.TelegramClient;
-import com.crypto.bot.ws.BinanceWS;
-import com.crypto.bot.ws.BinanceWS.BookHandler;
-
 import java.io.File;
 import java.io.FileInputStream;
-import java.util.*;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 
 import org.yaml.snakeyaml.Yaml;
+
+import com.crypto.bot.engine.BotEngine;
+import com.crypto.bot.telegram.TelegramClient;
+import com.crypto.bot.ws.BinanceWS;
+import com.crypto.bot.ws.BinanceWS.BookHandler;
 
 public class Main {
 
@@ -19,12 +22,31 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         // --- 1. Load config.yaml ---
-        Yaml yaml = new Yaml();
-        Map<String,Object> cfg;
-        try (FileInputStream fis = new FileInputStream(new File("src/main/resources/config.yaml"))) {
-            cfg = yaml.load(fis);
-        }
+    	Yaml yaml = new Yaml();
+    	Map<String, Object> cfg = null;
 
+    	String argPath = System.getProperty("config", "src/main/resources/config.yaml");
+
+    	File f = new File(argPath);
+    	if (!f.exists()) {
+    	    throw new RuntimeException("Non trovo config: " + f.getAbsolutePath());
+    	}
+
+    	try (InputStream in = new FileInputStream(f)) {
+    	    cfg = yaml.load(in);
+    	}
+
+    	// fallback per Eclipse/dev
+    	if (cfg == null) {
+    	    InputStream in = Main.class.getClassLoader().getResourceAsStream("config.yaml");//se non è eclipse cerca a livello di jar
+    	    if (in != null) {
+    	        cfg = yaml.load(in);
+    	    }
+    	}
+
+    	if (cfg == null) {
+    	    throw new RuntimeException("Impossibile trovare config.yaml");
+    	}
         // 2) Symbols → SPOT USDC default, fallback USDT
         List<String> symbols = (List<String>) cfg.get("symbols");
         List<String> streams = new ArrayList<>();
