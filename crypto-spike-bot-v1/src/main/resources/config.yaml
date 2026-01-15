@@ -30,12 +30,12 @@ symbols:
   - TRUMP
 
 thresholds:
-  spike: 0.25   # percent
-  dump: -0.25  # percent
+  spike: 0.1   # percent
+  dump: -0.1  # percent
 
 windows:
     #- 10s
-    - 30s
+    - 10s
 
 timing:
  reconnect_delay: 5s #ogni quanto conenttersi a Binance
@@ -64,8 +64,8 @@ spike_filter:
 
 telegram:
   token: "8362950710:AAG_9Kkm5eSDXxzrObcE8AvQzTxZYmI-UTg"
-  chat_id: "1131730518"
-
+# chat_id: "1131730518"  #gruppo castelCryptoAlertBot
+  chat_id: "-5164689795"  #gruppo castelCryptoAlertBotGruppo
 debug:
     console_book: false   # stampa BID/ASK/Vol su console
     console_tick: false  # stampa tick WS

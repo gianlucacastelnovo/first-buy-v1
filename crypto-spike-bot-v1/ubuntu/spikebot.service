@@ -4,10 +4,10 @@ After=network.target
 
 [Service]
 WorkingDirectory=/opt/spikebot
-ExecStart=/usr/bin/java  -jar -Dconfig=config.yaml /opt/spikebot/crypto-spike-lite-1.0.0.jar
+ExecStart=/usr/bin/java  -jar -Dconfig=config20_02.yaml /opt/spikebot/crypto-spike-lite-1.0.0.jar
 ##Restart=always
 ##RestartSec=5
-RuntimeMaxSec=1d
+RuntimeMaxSec=20d
 Restart=no
 
 [Install]

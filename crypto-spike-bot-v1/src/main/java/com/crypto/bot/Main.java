@@ -17,6 +17,11 @@ import com.crypto.bot.ws.BinanceWS;
 import com.crypto.bot.ws.BinanceWS.BookHandler;
 
 public class Main {
+	
+	static String getSuffix(String[] args){
+		
+		try {return args[0];}catch(Exception e ) {e.printStackTrace();return "";}
+	}
 
     @SuppressWarnings("unchecked")
     public static void main(String[] args) throws Exception {
@@ -24,12 +29,12 @@ public class Main {
         // --- 1. Load config.yaml ---
     	Yaml yaml = new Yaml();
     	Map<String, Object> cfg = null;
-
+     
     	String argPath = System.getProperty("config", "src/main/resources/config.yaml");
 
     	File f = new File(argPath);
     	if (!f.exists()) {
-    	    throw new RuntimeException("Non trovo config: " + f.getAbsolutePath());
+    	  //  throw new RuntimeException("Non trovo config: " + f.getAbsolutePath());
     	}
 
     	try (InputStream in = new FileInputStream(f)) {

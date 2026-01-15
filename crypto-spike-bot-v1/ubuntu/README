@@ -11,8 +11,8 @@ mkdir /opt/spikebot
 cd /opt/spikebot
 
 //DOS
-cd 
-scp crypto-spike-lite-1.0.0.jar config.yaml root@46.224.193.101:/opt/spikebot/
+C:\Users\lenovo\git\repo-bot\crypto-spike-bot-v1\ubuntu
+scp * root@46.224.193.101:/opt/spikebot/
 
 java -Dconfig=config.yaml -jar crypto-spike-lite-1.0.0.jar
 

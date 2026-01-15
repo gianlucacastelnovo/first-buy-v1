@@ -2,7 +2,7 @@ vai su BotFather
 /mybots-->seleziona bot -->API TOKEN -->sostituisci qui sotto:
   https://api.telegram.org/botXXXXXXXXXX/getUpdates
 
---ESEMPIO
+--ESEMPIO sia chat private che gruppi poi si ricava id_chat dametter yaml token puo essere lo stesso 
 --  https://api.telegram.org/bot8362950710:AAG_9Kkm5eSDXxzrObcE8AvQzTxZYmI-UTg/getUpdates
 --risposta-_>trova id_chat -->1131730518
 {"ok":true,"result":[{"update_id":59709956,
