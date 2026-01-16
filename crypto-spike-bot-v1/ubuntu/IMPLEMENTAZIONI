@@ -1,0 +1,5 @@
+In pratica analizza volumi prezzi di tutto un book fino ad un certo livello si appoggia a:
+
+TradePosition : posizioni piu elenco aperte e chiuse x valuta
+Aggregatore di alert : volume + prezoo etc con una Factory per ogni aggregatore
+Una factory per piu di un tipo di aggregatore di segnale e una simulaione di quellalertAggregator che sta andando meglio
