@@ -1,11 +1,13 @@
 package com.crypto.bot.engine;
 
-import com.crypto.bot.telegram.TelegramClient;
-import com.crypto.bot.util.PriceHistory;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.crypto.bot.DailySummaryService;
+import com.crypto.bot.DailySummaryService.Format;
+import com.crypto.bot.telegram.TelegramClient;
+import com.crypto.bot.util.PriceHistory;
 
 public class BotEngine {
 	public static final String RESET = "\u001B[0m";
@@ -42,8 +44,12 @@ public class BotEngine {
     private boolean dbgSpike = false;
     private boolean dbgSignal = false;
     private boolean dbgTick = false;
+    
+    private boolean sendBookFlag = false;
 
     private final Map<String, PriceHistory> history = new HashMap<>();
+     
+    private final DailySummaryService summary = new DailySummaryService( Format.CSV );
 
     public BotEngine(TelegramClient tg,
                      List<Integer> windowsSec,
@@ -51,12 +57,14 @@ public class BotEngine {
                      double dumpThreshold,
                      double defaultCooldownSec,
                      double defaultIncrement) {
+
         this.tg = tg;
         this.windowsSec = windowsSec;
         this.spikeThreshold = spikeThreshold;
         this.dumpThreshold = dumpThreshold;
         this.defaultCooldownSec = defaultCooldownSec;
         this.defaultIncrement = defaultIncrement;
+
     }
 
     public void setDebug(boolean dbgBook, boolean dbgSpike, boolean dbgSignal, boolean dbgTick) {
@@ -91,6 +99,8 @@ public class BotEngine {
 
     private void handleSpike(String symbol, double price, double pct, int sec, double now) {
 
+    
+    	
         double cd = symbolCooldown.getOrDefault(symbol, defaultCooldownSec);
         double inc = symbolIncrement.getOrDefault(symbol, defaultIncrement);
 
@@ -111,18 +121,23 @@ public class BotEngine {
 //        	System.out.println("[SIGNAL] SPIKE " + symbol +
 //                " +" + fmt(pct) + "% in " + sec + "s");
 
-        if (dbgSpike) System.out.println(CYAN +"[SPIKE] " + symbol +
-                " +" + fmt(pct) + "% in " + sec + "s"+ RESET);
+        if (dbgSpike) {
+        	           System.out.println(CYAN +"[SPIKE] " + symbol + " +" + fmtPer(pct) + "% in " + sec + "s"+ RESET);
+   	                   summary.update(symbol, true, false);
+   	                  }
 
+        tg.send("🟢 " + symbol +   " +" + fmtPer(pct) + "% [" + sec + "s] "+ price);
+        
+		if( sendBookFlag)
+		        sendBookInfo(symbol);
+        
 
-        tg.send("🟢 SPIKE " + symbol +
-                " +" + fmt(pct) + "% in " + sec + "s");
-
-        sendBookInfo(symbol);
     }
 
     private void handleDump(String symbol, double price, double pct, int sec, double now) {
 
+ 
+    	
         double cd = symbolCooldown.getOrDefault(symbol, defaultCooldownSec);
         double inc = symbolIncrement.getOrDefault(symbol, defaultIncrement);
 
@@ -142,13 +157,15 @@ public class BotEngine {
 //        if (dbgSignal) System.out.println("[SIGNAL] DUMP " + symbol +
 //                " " + fmt(pct) + "% in " + sec + "s");
 
-        if (dbgSpike) System.out.println(RED +"[DUMP] " + symbol +
-                " " + fmt(pct) + "% in " + sec + "s"+RESET);
+        if (dbgSpike) {
+        	            System.out.println(RED +"[DUMP] " + symbol + " " + fmtPer(pct) + "% in " + sec + "s"+RESET);        
+                        summary.update(symbol, false, true);
+                        }
 
-        tg.send("🔴 DUMP " + symbol +
-                " " + fmt(pct) + "% in " + sec + "s");
+        tg.send("🔴 " + symbol +  " " + fmtPer(pct) + "% [" + sec + "s] "+ price);
 
-        sendBookInfo(symbol);
+        if( sendBookFlag)
+            sendBookInfo(symbol);
     }
 
     public void onBook(String symbol, double bid, double bidVol, double ask, double askVol) {
@@ -197,10 +214,8 @@ public class BotEngine {
 
         StringBuilder sb = new StringBuilder();
         sb.append("📘 BOOK ").append(symbol).append("\n");
-        sb.append("BID: ").append(fmt(bid))
-                .append(" (").append(fmtVol(bv)).append(" → ").append(usdBidStr).append(")\n");
-        sb.append("ASK: ").append(fmt(ask))
-                .append(" (").append(fmtVol(av)).append(" → ").append(usdAskStr).append(")\n");
+        sb.append("BID: ").append(fmt(bid))             .append(" (").append(fmtVol(bv)).append(" → ").append(usdBidStr).append(")\n");
+        sb.append("ASK: ").append(fmt(ask))             .append(" (").append(fmtVol(av)).append(" → ").append(usdAskStr).append(")\n");
         sb.append("SPREAD: ").append(fmt(spread))
                 .append(" (").append(fmt(spreadPct)).append("%)\n");
 
@@ -225,6 +240,13 @@ public class BotEngine {
     private String fmtVol(Double v) {
         if (v == null) return "-";
         if (v >= 1000) return String.format("%.1fK", v / 1000.0);
+        return String.format("%.3f", v);
+    }
+    
+    private String fmtPer(Double v) {
+        if (v >= 1) return String.format("%.3f", v);
+        if (v >= 0.1) return String.format("%.3f", v);
+
         return String.format("%.3f", v);
     }
 

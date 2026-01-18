@@ -1,17 +1,14 @@
 symbols:
-#  - PLUME
-#  - OM
   - TIA
   - SOL
   - FET
   - ETC
   - PENDLE
   - UNI
-#  - NIGHT
   - LTC
-#  - DASH
+  - DASH
   - DOT
-#  - CRO
+  - CRO
   - ONDO
   - NEAR
   - APTOS
@@ -28,14 +25,28 @@ symbols:
   - BCH
   - ETH
   - TRUMP
+  - POL
+  - ZEC
+  - ALGO
+  - QTUM
+  - HOLO
+  - TON
+  - NEO
+  - AVAX
+  - HBAR
+  - LUNC
+  - VET  
+  - AXS
+  - CKB
+  - IOTA
 
 thresholds:
-  spike: 0.1   # percent
-  dump: -0.1  # percent
+  spike: 0.30 # percent
+  dump: -0.30 # percent
 
 windows:
     #- 10s
-    - 10s
+    - 15s
 
 timing:
  reconnect_delay: 5s #ogni quanto conenttersi a Binance
@@ -43,29 +54,29 @@ timing:
 spike_filter:
    default:
      cooldown: 10s
-     increment: 0.1
+     increment: 0.2
 
    symbols:
-     PEPE:
-       cooldown: 20s
-       increment: 0.3
+     UNI:
+       cooldown: 10s
+       increment: 0.1
 
      SOL:
-       cooldown: 40s
-       increment: 0.4
+       cooldown: 10s
+       increment: 0.2
 
-     LINK:
-       cooldown: 60s
-       increment: 0.5
+     ETH:
+       cooldown: 10s
+       increment: 0.2
 
      BTC:
-       cooldown: 120s
-       increment: 0.5
+       cooldown: 10s
+       increment: 0.2
 
 telegram:
   token: "8362950710:AAG_9Kkm5eSDXxzrObcE8AvQzTxZYmI-UTg"
-# chat_id: "1131730518"  #gruppo castelCryptoAlertBot
-  chat_id: "-5164689795"  #gruppo castelCryptoAlertBotGruppo
+  chat_id: "1131730518"  #gruppo castelCryptoAlertBot
+#  chat_id: "-5164689795"  #gruppo castelCryptoAlertBotGruppo
 debug:
     console_book: false   # stampa BID/ASK/Vol su console
     console_tick: false  # stampa tick WS

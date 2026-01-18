@@ -1,7 +1,10 @@
 com\crypto\bot\ws\BinanceWS$BookHandler.class
+com\crypto\bot\DailySummaryService$1.class
 com\crypto\bot\engine\BotEngine.class
 com\crypto\bot\util\PriceHistory.class
 com\crypto\bot\util\PriceHistory$Node.class
+com\crypto\bot\DailySummaryService.class
+com\crypto\bot\DailySummaryService$Counter.class
 com\crypto\bot\util\MiniJson.class
 com\crypto\bot\ws\BinanceWS$1.class
 com\crypto\bot\ws\BinanceWS.class
