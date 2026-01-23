@@ -1,80 +1,68 @@
 package com.crypto.bot.telegram;
 
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import okhttp3.*;
+import java.io.File;
+import java.util.concurrent.TimeUnit;
 
-/**
- * Telegram plain-text client
- * - send(String text)
- * - no markdown/html
- * - small retry backoff
- */
 public class TelegramClient {
-
-    private final String token;
-    private final String chatId;
-
-    public TelegramClient(String token, String chatId) {
+	   private final String token;
+	    private final OkHttpClient http;
+    public TelegramClient(String token) {
         this.token = token;
-        this.chatId = chatId;
+        this.http = new OkHttpClient.Builder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .writeTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(15, TimeUnit.SECONDS)
+                .retryOnConnectionFailure(true)
+                .build();
     }
 
-    public void send(String text) {
-        if (text == null || text.isEmpty()) return;
-        sendInternal(text, 0);
+    public void sendMarkdown(String msg) {
+        RequestBody body = new FormBody.Builder()
+                .add("chat_id", String.valueOf(1131730518))
+                .add("parse_mode", "MarkdownV2")
+                .add("text", sanitizeMarkdown(msg))
+                .build();
+
+        Request req = new Request.Builder()
+                .url("https://api.telegram.org/bot" + token + "/sendMessage")
+                .post(body)
+                .build();
+
+        execute(req);
     }
 
-    private void sendInternal(String text, int attempt) {
-        try {
-            String api = "https://api.telegram.org/bot" + token + "/sendMessage";
-            String data = "chat_id=" + chatId +
-                          "&text=" + URLEncoder.encode(text, StandardCharsets.UTF_8);
+    public void sendDocument(File file, long chatId) {
+        RequestBody fileBody = RequestBody.create(file, MediaType.parse("application/octet-stream"));
 
-            byte[] payload = data.getBytes(StandardCharsets.UTF_8);
+        MultipartBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
+                .addFormDataPart("chat_id", String.valueOf(chatId))
+                .addFormDataPart("document", file.getName(), fileBody)
+                .build();
 
-            URL url = new URL(api);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setReadTimeout(3000);
-            conn.setConnectTimeout(3000);
-            conn.setRequestMethod("POST");
-            conn.setDoOutput(true);
-            conn.setRequestProperty("Content-Type",
-                    "application/x-www-form-urlencoded; charset=UTF-8");
-            conn.setRequestProperty("Content-Length", String.valueOf(payload.length));
+        Request req = new Request.Builder()
+                .url("https://api.telegram.org/bot" + token + "/sendDocument")
+                .post(body)
+                .build();
 
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payload);
+        execute(req);
+    }
+
+    private void execute(Request req) {
+        try (Response resp = http.newCall(req).execute()) {
+            if (!resp.isSuccessful()) {
+                System.err.println("Telegram error: " + resp.code() + " " + resp.message());
             }
-
-            int code = conn.getResponseCode();
-            if (code != 200) {
-                System.err.println("[TG] sendMessage failed: HTTP " + code);
-            }
-
         } catch (Exception e) {
-            if (attempt < 2) {
-                try {
-                    Thread.sleep(250L);
-                } catch (InterruptedException ignored) {}
-                sendInternal(text, attempt + 1);
-            } else {
-                System.err.println("[TG] Error: " + e.getMessage());
-            }
+            System.err.println("Telegram exception: " + e.getMessage());
         }
     }
 
-    /**
-     * send multi-line in 1 message
-     */
-    public void sendLines(String... lines) {
-        if (lines == null || lines.length == 0) return;
-        StringBuilder sb = new StringBuilder();
-        for (String s : lines) {
-            if (s != null && !s.isEmpty()) sb.append(s).append("\n");
-        }
-        send(sb.toString().trim());
+    private String sanitizeMarkdown(String s) {
+        return s
+                .replace("_", "\\_")
+                .replace("*", "\\*")
+                .replace("`", "\\`")
+                .replace("[", "\\[");
     }
 }

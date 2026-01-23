@@ -2,11 +2,9 @@ symbols:
   - TIA
   - SOL
   - FET
-  - ETC
   - PENDLE
   - UNI
   - LTC
-  - DASH
   - DOT
   - CRO
   - ONDO
@@ -17,14 +15,9 @@ symbols:
   - ICP
   - LINK
   - SEI
-  - PEPE
   - XRP
   - TAO
   - ZBT
-  - BTC
-  - BCH
-  - ETH
-  - TRUMP
   - POL
   - ZEC
   - ALGO
@@ -34,86 +27,108 @@ symbols:
   - NEO
   - AVAX
   - HBAR
-  - LUNC
-  - VET  
+  - VET
   - AXS
   - CKB
   - IOTA
 
 thresholds:
-  spike: 0.30 # percent
-  dump: -0.30 # percent
+  spike:  0.20   # %
+  dump:  -0.20   # %
 
 windows:
-    #- 10s
-    - 15s
+  - 20s
 
 timing:
- reconnect_delay: 5s #ogni quanto conenttersi a Binance
- 
+  reconnect_delay: 5s
+
 spike_filter:
-   default:
-     cooldown: 10s
-     increment: 0.2
+  default:
+    cooldown: 10s
 
-   symbols:
-     UNI:
-       cooldown: 10s
-       increment: 0.1
+  symbols:
+    UNI:
+      cooldown: 10s
+    SOL:
+      cooldown: 10s
 
-     SOL:
-       cooldown: 10s
-       increment: 0.2
-
-     ETH:
-       cooldown: 10s
-       increment: 0.2
-
-     BTC:
-       cooldown: 10s
-       increment: 0.2
+debug:
+  console_book: false
+  console_tick: false
+  console_spike: true
+  console_signal: true
 
 telegram:
+  enabled: true
   token: "8362950710:AAG_9Kkm5eSDXxzrObcE8AvQzTxZYmI-UTg"
   chat_id: "1131730518"  #gruppo castelCryptoAlertBot
-#  chat_id: "-5164689795"  #gruppo castelCryptoAlertBotGruppo
-debug:
-    console_book: false   # stampa BID/ASK/Vol su console
-    console_tick: false  # stampa tick WS
-    console_spike: true # stampa info spike su console (oltre TG)
-    console_signal: true	
+  #  chat_id: "-5164689795"  #gruppo castelCryptoAlertBotGruppo
+  frequency: "1h"  # nuovo
+  report: "summary"  # nuovo
+  show:
+    open_positions: true
+    pnl_today: true
+    exposure: true
+    closed_count_today: true
+    delta_usd: true
+    delta_pct: true
+    investment: true
 
 trade_rules:
- default:
-  buy:
-   spike_count:  3
-   min_vol_usd:  10000
-   min_pressure: 60
-   max_spread_pct: 0.6
-  sell:
-   stop_loss_pct: 2.0
-   take_profit_pct: 5.0
+  default:
+    buy:
+      spike_count: 2
+      min_vol_usd: 1000
+      min_pressure: 60
+      max_spread_pct: 0.2
+    sell:
+      stop_loss_pct: 2.0
+      take_profit_pct: 5.0
 
-UNIUSDC:
-  buy:
-   spike_count: 2          # override
-   min_vol_usd: 15000      # override
-  sell:
-   take_profit_pct: 6.0    # override
+  UNIUSDC:
+    buy:
+      spike_count: 2
+      min_vol_usd: 15000
+    sell:
+      take_profit_pct: 6.0
 
-PEPEUSDT:
-   buy:
-    spike_count: 3
-    min_vol_usd: 50000      # PEPE richiede + volume
-    min_pressure: 65
-    max_spread_pct: 1.2
-   sell:
-    stop_loss_pct: 3.0
-    take_profit_pct: 12.0
+  PEPEUSDT:
+    buy:
+      spike_count: 3
+      min_vol_usd: 50000
+      min_pressure: 65
+      max_spread_pct: 1.2
+    sell:
+      stop_loss_pct: 3.0
+      take_profit_pct: 12.0
 
-TAOUSDT:
-   buy:
-    spike_count: 2
-    min_vol_usd: 8000
-    min_pressure: 58
-  
+  TAOUSDT:
+    buy:
+      spike_count: 2
+      min_vol_usd: 8000
+      min_pressure: 58
+
+portfolio:
+  initial_cash_usd: 10000
+  allocation:
+         mode: pct #pct| fixed | unit
+         pct: 5
+         fixed_usd: 100
+         fixed_unit: 0.01
+  pnl:
+    include_unrealized: true
+
+roll:
+  mode: "daily"
+  time: "00:00"
+  timezone: "local"
+  carry_open: true
+
+xlsx:
+  enabled: true
+  directory: "./output"
+  split_by_day: true
+  sheets:
+    open: "Open"
+    closed: "Closed"
+    equity: "Equity"

@@ -6,7 +6,7 @@ import java.util.Map;
 
 import com.crypto.bot.DailySummaryService;
 import com.crypto.bot.DailySummaryService.Format;
-import com.crypto.bot.telegram.TelegramClient;
+import com.crypto.bot.telegram.TelegramClientOld;
 import com.crypto.bot.util.PriceHistory;
 
 public class BotEngine {
@@ -20,7 +20,7 @@ public class BotEngine {
 	public static final String PURPLE = "\u001B[35m";
 	public static final String CYAN = "\u001B[36m";
 	public static final String WHITE = "\u001B[37m";
-    private final TelegramClient tg;
+    private final TelegramClientOld tg;
     private final List<Integer> windowsSec;
 
     private final double spikeThreshold;
@@ -51,7 +51,7 @@ public class BotEngine {
      
     private final DailySummaryService summary = new DailySummaryService( Format.CSV );
 
-    public BotEngine(TelegramClient tg,
+    public BotEngine(TelegramClientOld tg,
                      List<Integer> windowsSec,
                      double spikeThreshold,
                      double dumpThreshold,
@@ -120,13 +120,12 @@ public class BotEngine {
 //        if (dbgSignal) 
 //        	System.out.println("[SIGNAL] SPIKE " + symbol +
 //                " +" + fmt(pct) + "% in " + sec + "s");
-
-        if (dbgSpike) {
-        	           System.out.println(CYAN +"[SPIKE] " + symbol + " +" + fmtPer(pct) + "% in " + sec + "s"+ RESET);
-   	                   summary.update(symbol, true, false);
+        summary.update(symbol, true, false);
+        if (dbgSpike) {    	    
+   	                   System.out.println(CYAN +"[SPIKE] " + symbol + " +" + fmtPer(pct) + "% in " + sec + "s "+ price + summary.getDelta(symbol) +RESET);
    	                  }
 
-        tg.send("🟢 " + symbol +   " +" + fmtPer(pct) + "% [" + sec + "s] "+ price);
+        tg.send("🟢 " + symbol +   " +" + fmtPer(pct) + "% [" + sec + "s] "+ price+ summary.getDelta(symbol));
         
 		if( sendBookFlag)
 		        sendBookInfo(symbol);
@@ -157,12 +156,14 @@ public class BotEngine {
 //        if (dbgSignal) System.out.println("[SIGNAL] DUMP " + symbol +
 //                " " + fmt(pct) + "% in " + sec + "s");
 
-        if (dbgSpike) {
-        	            System.out.println(RED +"[DUMP] " + symbol + " " + fmtPer(pct) + "% in " + sec + "s"+RESET);        
-                        summary.update(symbol, false, true);
+        summary.update(symbol, false, true);
+        if (dbgSpike) {        
+        	            System.out.println(RED +"[DUMP] " + symbol + " " + fmtPer(pct) + "% in " + sec + "s "+ price + summary.getDelta(symbol) + RESET);       
                         }
 
-        tg.send("🔴 " + symbol +  " " + fmtPer(pct) + "% [" + sec + "s] "+ price);
+        tg.send("🔴 " + symbol +  " " + fmtPer(pct) + "% [" + sec + "s] "+ price +summary.getDelta(symbol));
+        if(symbol.contains("BTC") && pct >0.1)
+            tg.send("🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴 ");
 
         if( sendBookFlag)
             sendBookInfo(symbol);
@@ -259,4 +260,7 @@ public class BotEngine {
     private String padLeft(String s, int n) {
         return String.format("%" + n + "s", s);
     }
+    
+
+    
 }

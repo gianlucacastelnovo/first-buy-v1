@@ -12,7 +12,7 @@ import java.util.function.BiConsumer;
 import org.yaml.snakeyaml.Yaml;
 
 import com.crypto.bot.engine.BotEngine;
-import com.crypto.bot.telegram.TelegramClient;
+import com.crypto.bot.telegram.TelegramClientOld;
 import com.crypto.bot.ws.BinanceWS;
 import com.crypto.bot.ws.BinanceWS.BookHandler;
 
@@ -83,7 +83,7 @@ public class Main {
 
         // 3) Telegram
         Map<String,Object> tgCfg = (Map<String,Object>) cfg.get("telegram");
-        TelegramClient tg = new TelegramClient(
+        TelegramClientOld tg = new TelegramClientOld(
                 (String) tgCfg.get("token"),
                 (String) tgCfg.get("chat_id")
         );

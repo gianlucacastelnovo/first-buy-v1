@@ -1,0 +1,26 @@
+ssh:
+  host: ""
+  port: ""
+  user: ""
+  password: ""
+  privateKey: ""
+  directory: ""
+
+scheduler:
+  intervalMinutes: ""
+
+filter:
+  creationDaysBack: ""
+
+output:
+  basePath: ""
+
+mail:
+  enabled: "true"
+  smtpHost: ""
+  smtpPort: ""
+  username: ""
+  password: ""
+  from: ""
+  to: ""
+  subjectPrefix: ""

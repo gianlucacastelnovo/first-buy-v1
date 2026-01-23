@@ -25,7 +25,8 @@ public class DailySummaryService {
     public enum Format { CSV, JSON }
 
     private final Format format;
-    private final Map<String, Counter> counters = new HashMap<>();
+    public final Map<String, Counter> counters = new HashMap<>();
+    public Map<String, Counter> countersF = new HashMap<>();
     private LocalDate currentDay = LocalDate.now();
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
@@ -55,6 +56,7 @@ public class DailySummaryService {
         Counter c = counters.getOrDefault(crypto, new Counter());
         if (spike) c.spike++;
         if (dump)  c.dump++;
+
         counters.put(crypto, c);
     }
 
@@ -86,10 +88,31 @@ public class DailySummaryService {
 
         counters.forEach((crypto, c) -> {
             Counter t = fileData.getOrDefault(crypto, new Counter());
-            System.out.println(crypto+" [SPIKE] =" +t.spike + " [DUMP] ="+ t.dump);
+       
             t.spike += c.spike;
-            t.dump  += c.dump;
-            System.out.println(crypto+" [SPIKE] =" +t.spike + " [DUMP] ="+  t.dump);
+            t.dump  += c.dump;            
+            c.setDelta(t.spike-t.dump+c.spike-c.dump);
+            t.setDelta(c.getDelta());
+            setDelta(crypto,c.getDelta());
+         
+            if(t.getTimeReset()<=1000)         
+            	 t.setTimeReset(System.currentTimeMillis());
+            
+            long printF = Math.round(  ( System.currentTimeMillis()-t.getTimeReset() ) / 1000  );
+           // c.setLeft(printF);
+           // t.setLeft(printF);
+           // c.setTimeReset();//qunato manca al reset
+            System.out.println(crypto+" [SPIKE] =" +t.spike + " [DUMP] ="+ t.dump);
+            if(printF   > 1800 ) {
+            	//c.setTimeReset(System.currentTimeMillis());
+            	////t.setTimeReset(System.currentTimeMillis());
+            	t.setDelta(0);
+           	    t.setTimeReset(System.currentTimeMillis());
+            	//t.setDump(0);
+            	//t.setSpike(0);
+           	 System.out.println("################àRESETTO DELTA#####################à"   );
+            }
+            System.out.println(crypto+" [SPIKE] =" +t.spike + " [DUMP] ="+  t.dump + " [DELTA] ="+ t.delta  );
             fileData.put(crypto, t);
         });
 
@@ -109,7 +132,7 @@ public class DailySummaryService {
                 Counter c = new Counter();
                 c.spike = Integer.parseInt(p[1]);
                 c.dump  = Integer.parseInt(p[2]);
-            
+                c.timeReset = Integer.parseInt(p[3]);
                 map.put(p[0], c);
             }
         } catch (Exception ignore) {ignore.printStackTrace();}
@@ -117,9 +140,11 @@ public class DailySummaryService {
     }
 
     private void writeCsv(String filename, Map<String, Counter> data) {
+    	countersF=data;//serve a scriverlo su chat bot il delta
         try (PrintWriter pw = new PrintWriter(new FileWriter(filename))) {
             data.forEach((crypto, c) ->
-                pw.println(crypto + "," + c.spike + "," + c.dump)
+            { long printF=Math.round(   (System.currentTimeMillis()-c.getTimeReset() )/1000  );
+                pw.println(crypto + "," + c.spike + "," + c.dump +"," + c.delta +"," +c.timeReset+"," +c.getLeft());}
             );
         } catch (Exception ignore) {ignore.printStackTrace();}
     }
@@ -162,4 +187,36 @@ public class DailySummaryService {
         flushToFile(currentDay);
         scheduler.shutdownNow();
     }
+    
+
+    public synchronized String setDelta(String symbol,long delta){try {
+        this.countersF.get(symbol).delta=delta;
+
+    }
+    catch(Exception e ) {
+ 	   
+ 	   
+ 	   
+    }
+    
+     	
+     	
+     	return "";
+     }
+    
+    
+    public synchronized String getDelta(String symbol){try {
+ 	   
+ 	   return " Δ="+ this.countersF.get( symbol).delta+"";
+    }
+    catch(Exception e ) {
+ 	   
+ 	   
+ 	   
+    }
+    
+     	
+     	
+     	return "";
+     }
 }
