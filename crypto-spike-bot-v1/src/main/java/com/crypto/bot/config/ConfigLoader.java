@@ -2,6 +2,7 @@ package com.crypto.bot.config;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,6 +10,8 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 import org.yaml.snakeyaml.Yaml;
+
+import com.crypto.bot.spike.VerifySpikeCooldown;
 
 public class ConfigLoader {
 
@@ -27,7 +30,7 @@ public class ConfigLoader {
             throw new RuntimeException("YAML vuoto");
 
         Config cfg = new Config();
-
+        cfg.simulationId=(String) root.get("simulationId");
         parseSymbols(root, cfg);
         parseThresholds(root, cfg);
         parseWindows(root, cfg);
@@ -120,39 +123,79 @@ public class ConfigLoader {
         cfg.timing = t;
     }
 
-    // ----------------------------------------------------
-    // SPIKE_FILTER
-    // ----------------------------------------------------
+ // ----------------------------------------------------
+ // SPIKE_FILTER
+ // ----------------------------------------------------
     private static void parseSpikeFilter(Map<String,Object> root, Config cfg) {
+
         var map = asMap(root.get("spike_filter"));
         if (map == null) return;
 
         SpikeFilterConfig s = new SpikeFilterConfig();
 
+        // -------------------------
+        // DEFAULT RULES
+        // -------------------------
         var def = asMap(map.get("default"));
         if (def != null) {
             SpikeFilterEntry e = new SpikeFilterEntry();
-            e.cooldown = str(def.get("cooldown"));
-            e.increment = asDouble(def.get("increment"));
+            e.cooldown = str(def.get("cooldown"));             // es. "1s"
+            e.increment = (int) asInt(def.get("increment"));   // cluster increment
+            e.minPressure = asDouble(def.get("min_pressure")); // filtro spike
+            e.minVolUsd = asDouble(def.get("min_vol_usd"));    // filtro vol
+            e.maxSpreadPct = asDouble(def.get("max_spread_pct"));
+
+            // ---- cooldown mode (default)
+            var modeStr = str(def.get("cooldown_mode"));
+            if (modeStr != null) {
+                e.cooldownMode = VerifySpikeCooldown.Mode.valueOf(modeStr.toUpperCase());
+            }
+
+            // ---- delta factor (default)
+            e.deltaFactor = asDouble(def.get("delta_factor")); // es. 1.5
+
             s.defaultRules = e;
         }
 
+        // -------------------------
+        // SYMBOL OVERRIDES
+        // -------------------------
         var symbols = asMap(map.get("symbols"));
         if (symbols != null) {
             s.symbolOverrides = new HashMap<>();
-            for (var e : symbols.entrySet()) {
-                var v = asMap(e.getValue());
+
+            for (var entry : symbols.entrySet()) {
+                var v = asMap(entry.getValue());
                 SpikeFilterEntry se = new SpikeFilterEntry();
+
                 se.cooldown = str(v.get("cooldown"));
-                se.increment = asDouble(v.get("increment"));
-                s.symbolOverrides.put(e.getKey(), se);
+                se.increment = (int) asInt(v.get("increment"));
+                se.minPressure = asDouble(v.get("min_pressure"));
+                se.minVolUsd = asDouble(v.get("min_vol_usd"));
+                se.maxSpreadPct = asDouble(v.get("max_spread_pct"));
+
+                // ---- cooldown mode override
+                var modeStr = str(v.get("cooldown_mode"));
+                if (modeStr != null) {
+                    se.cooldownMode = VerifySpikeCooldown.Mode.valueOf(modeStr.toUpperCase());
+                }
+
+                // ---- delta factor override
+                se.deltaFactor = asDouble(v.get("delta_factor"));
+
+                // fallback di sicurezza (compatibilità)
+                if (se.increment == null) se.increment = 1;
+                if (se.cooldown == null) se.cooldown = "10s";
+
+                s.symbolOverrides.put(entry.getKey(), se);
             }
         }
 
         cfg.spikeFilter = s;
     }
 
-    // ----------------------------------------------------
+
+	// ----------------------------------------------------
     // DEBUG
     // ----------------------------------------------------
     private static void parseDebug(Map<String,Object> root, Config cfg) {
@@ -423,6 +466,10 @@ public class ConfigLoader {
         if (o == null) return 0;
         return Double.parseDouble(String.valueOf(o));
     }
+    private static double asInt(Object o) {
+        if (o == null) return 0;
+        return Integer.parseInt(String.valueOf(o));
+    }
 
     private static boolean asBool(Object o) {
         if (o == null) return false;
@@ -431,5 +478,27 @@ public class ConfigLoader {
 
     private static String str(Object o) {
         return o == null ? null : String.valueOf(o);
+    }
+    
+    private static long parseDurationMs(String s) {
+        if (s == null || s.isEmpty()) return 0;
+        s = s.trim().toLowerCase();
+
+        // formati supportati:
+        //  30s  → secondi
+        //  10m  → minuti
+        //  200ms → millisecondi
+        //  1h  → ore
+        if (s.endsWith("ms"))  return Long.parseLong(s.replace("ms",""));
+        if (s.endsWith("s"))   return Long.parseLong(s.replace("s","")) * 1000;
+        if (s.endsWith("m"))   return Long.parseLong(s.replace("m","")) * 60_000;
+        if (s.endsWith("h"))   return Long.parseLong(s.replace("h","")) * 3600_000;
+
+        // fallback ISO8601 Duration (es. PT30S)
+        try {
+            return Duration.parse(s).toMillis();
+        } catch(Exception ex) { }
+
+        throw new IllegalArgumentException("Invalid duration: " + s);
     }
 }

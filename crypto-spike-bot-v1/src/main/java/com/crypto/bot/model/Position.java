@@ -5,10 +5,15 @@ public class Position {
     public String symbol;
     public double qty;
     public  double entryPrice;
+    public double currentPrice;
+	public double exitPrice;
     public long entryTime;
 
+
     // runtime mutabile
-    private double currentPrice;
+
+
+	public double realizedPnl;
 
     public Position(String symbol, double qty, double entryPrice, long entryTime) {
         this.symbol = symbol;
@@ -25,12 +30,12 @@ public class Position {
 		
 	}
 
-	public void updatePrice(double price) {
+	public void updateCurrentPrice(double price) {
         this.currentPrice = price;
     }
 
     public double currentPrice() {
-        return currentPrice > 0 ? currentPrice : entryPrice;
+        return currentPrice;
     }
 
     // unrealized PnL in USD

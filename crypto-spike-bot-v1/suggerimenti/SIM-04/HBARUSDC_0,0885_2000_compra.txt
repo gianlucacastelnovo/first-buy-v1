@@ -1,0 +1,13 @@
+# =====================================
+# SUGGESTION (VIRTUAL POSITION)
+# simulationId=SIM-04
+# generatedBy=CryptoSpikeBot
+# allocationMode=fixed
+# =====================================
+
+SYMBOL=HBARUSDC
+START_PRICE=0,08848000
+TOTAL_PRICE=2000.0
+TIMEOUT_SECONDS=60
+TRADING_MODE=MARGIN_CROSS
+SIM_MODE=false

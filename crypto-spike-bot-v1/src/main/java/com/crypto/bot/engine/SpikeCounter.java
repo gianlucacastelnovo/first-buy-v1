@@ -11,7 +11,7 @@ import java.util.Map;
 
 public class SpikeCounter {
 
-    private final Map<String, CounterState> states = new HashMap<>();
+    public final Map<String, CounterState> states = new HashMap<>();
     private final SpikeFilterConfig cfg;
 
     public SpikeCounter(SpikeFilterConfig cfg) {
@@ -27,15 +27,53 @@ public class SpikeCounter {
 
         CounterState st = states.computeIfAbsent(se.symbol, k -> new CounterState());
 
-        // reset se è passato cooldown
-        if (now - st.lastTs > cooldownMs) {
+        
+        //Intercetto DOWN
+        if (se.deltaPct < 0 && se.pressure < rule.minPressure && se.volUSD > rule.minVolUsd) {//decremento solo sotto la sogli di pressione e con alti volumi e delta negativo
+        	  // st.count = 0;
+        	  st.count -= rule.increment;
+        	  if(st.count<0) st.count=0;
+        	  st.lastTs = now;
+        	  return st.count;
+        }
+         // filtro: pressione
+        if (rule.minPressure != null && se.pressure < rule.minPressure) {
+            return st.count;
+        }
+
+        // filtro: volume USD
+        if (rule.minVolUsd != null && se.volUSD < rule.minVolUsd) {
+            return st.count;
+        }
+        
+//        double retracePct = ((se.price - st.lastPrice) / st.lastPrice) * 100;
+//        if (retracePct < (spikeThreshold / 2)) {
+//            return st.count; // fake continuation
+//        }
+
+
+        
+        long dt = now - st.lastTs;
+
+        // reset cluster se passa cooldown
+        if (dt > cooldownMs) {
             st.count = 0;
         }
 
-        st.count += rule.increment;
+        // spike valida → increment
+        if(se.dir.equals(Direction.BUY))
+                 st.count += rule.increment;
         st.lastTs = now;
 
         return st.count;
+    }
+    
+    public CounterState  getCounter(String symbol ){    	
+    	return states.computeIfAbsent(symbol, k -> new CounterState());
+    }
+    
+    public void   resetCounter(String symbol ){    	
+    	 states.computeIfAbsent(symbol, k -> new CounterState()).count=0;
     }
 
     private SpikeFilterEntry resolveRule(String symbol) {
@@ -55,7 +93,7 @@ public class SpikeCounter {
     private SpikeFilterEntry defaultEntry() {
         SpikeFilterEntry e = new SpikeFilterEntry();
         e.cooldown = "10s";
-        e.increment = 1.0;
+        e.increment =1;
         return e;
     }
 
@@ -67,8 +105,5 @@ public class SpikeCounter {
         return Long.parseLong(s); // fallback ms
     }
 
-    private static class CounterState {
-        double count = 0.0;
-        long lastTs = 0;
-    }
+
 }

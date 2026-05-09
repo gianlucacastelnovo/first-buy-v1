@@ -1,0 +1,13 @@
+# =====================================
+# SUGGESTION (VIRTUAL POSITION)
+# simulationId=SIM-02
+# generatedBy=CryptoSpikeBot
+# allocationMode=fixed
+# =====================================
+
+SYMBOL=SUIUSDC
+START_PRICE=1,10140000
+TOTAL_PRICE=2000.0
+TIMEOUT_SECONDS=60
+TRADING_MODE=MARGIN_CROSS
+SIM_MODE=false

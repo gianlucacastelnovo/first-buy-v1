@@ -15,6 +15,8 @@ public class Config {
     public PortfolioConfig portfolio;
     public RollConfig roll;
     public XlsxConfig xlsx;
+	public String simulationId;
+
 
     @Override
     public String toString() {
