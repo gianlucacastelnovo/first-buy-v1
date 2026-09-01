@@ -51,7 +51,7 @@ public class BuyEngine {
     public boolean tryBuy(SpikeEntry se) {
     	
  
-    	  double fixedUsd = 1000; // Recuoera da config
+    	  double fixedUsd = se.volUSD; // Recuoera da config
     	    double cash = portfolio.cash;
 
     	    if (cash < fixedUsd) {

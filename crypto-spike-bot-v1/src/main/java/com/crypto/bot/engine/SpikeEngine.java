@@ -44,7 +44,7 @@ public void startTendenzaLogger() {
 
         tendenzaMap.put(now, value);  tendenza2Map.put(now, value2);  tendenza3Map.put(now, value3);  tendenza4Map.put(now, value4);
         tendenza=0;  tendenza2=0;   tendenza3=0;  tendenza4=0;
-    }, 1, 5, TimeUnit.MINUTES);
+    }, 1, 30, TimeUnit.MINUTES);
 }
 public long tendenza=0;//se suera threshouldspike
 public long tendenza2=0;//somamtoria nella windows dei buyer seller
@@ -331,7 +331,7 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
         long cutoff = now - windowMs;
         while (!window.isEmpty() && window.peekFirst().ts < cutoff) {
             window.removeFirst();
-        	//window.clear();
+       // window.clear();
         }
 
         if (window.size() < 3) {
@@ -377,16 +377,16 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
         if(!te.buyerMaker) tendenza4+=1;else  tendenza4-=1;
         
         if (deltaPct >= spikeThreshold) //solo spike no dump
-    	{  tendenza+=1;//farlo come hash per ogni crypto
+    	{tendenza++;
     	
     	}else   	
           return null;//uso  VerifySpikeCooldown
     
-        double minVolUsd = 1000; // es. 1500
+        double minVolUsd =cfg.spikeFilter.resolveEntry(te.symbol).minVolUsd; // es. 1500
         double pressure=0;
         double total = buyVol + sellVol;
-       // if (total < minVolUsd) {  pressure = 50.0; }
-       // } else {
+        if (total < minVolUsd) {  pressure = 50.0; }
+         else 
             pressure = (buyVol / total) * 100.0;
             
             if(buyVol>sellVol) tendenza3+=1;else  tendenza3-=1;

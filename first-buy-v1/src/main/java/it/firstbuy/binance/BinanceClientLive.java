@@ -1,6 +1,7 @@
 package it.firstbuy.binance;
 
 import it.firstbuy.config.BotConfigLoader;
+import it.firstbuy.exchange.ExchangeClient;
 import it.firstbuy.model.*;
 import it.firstbuy.util.TradeMathUtil;
 
@@ -14,7 +15,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Map;
 
-public class BinanceClientLive implements BinanceClient {
+public class BinanceClientLive implements ExchangeClient {
 
     private static final String BASE_URL =
             "https://api.binance.com";

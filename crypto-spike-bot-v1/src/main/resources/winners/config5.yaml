@@ -1,4 +1,4 @@
-simulationId: SIM-06
+simulationId: SIM-05
 
 symbols:
   - TIA
@@ -44,7 +44,7 @@ symbols:
   - FIL
 
 thresholds:
-  spike:  0.10   # %
+  spike:  0.10  # %
   dump:  -0.10   # %
 
 windows:
@@ -55,22 +55,22 @@ timing:
 
 spike_filter:
     default:
-      cooldown: 12s
+      cooldown: 10s
       increment: 1
       min_pressure: 60
       min_vol_usd: 1000
       max_spread_pct: 0.1
-      cooldown_mode:  HYBRID_DELTA_SPIKE
-      delta_factor: 1.5
+      cooldown_mode:  HYBRID_AND
+      delta_factor: 1.5        # <--- bypass cooldon se aumento di 1.5 lo spike
 
     symbols:
-      UNI:
+      BTC:
         cooldown: 5s
         increment: 1
-        min_pressure: 60
+        min_pressure: 100
         min_vol_usd: 2000
         max_spread_pct: 0.1
-        cooldown_mode: MOMENTUM
+        cooldown_mode: HYBRID_AND
         delta_factor: 1.4
 
 debug:
@@ -103,24 +103,19 @@ trade_rules:
       min_pressure: 60
       max_spread_pct: 0.1
     sell:
-      stop_loss_pct: 1.0
-      take_profit_pct: 1.5
+      stop_loss_pct: 1
+      take_profit_pct: 1.4
 
-  PEPEUSDC:
+  BTCUSDC:
     buy:
-      spike_count: 2
-      min_vol_usd: 1000
+      spike_count: 200
+      min_vol_usd: 50000
       min_pressure: 65
       max_spread_pct: 0.1
     sell:
       stop_loss_pct: 0.4
       take_profit_pct: 0.9
 
-  TAOUSDC:
-    buy:
-      spike_count: 2
-      min_vol_usd: 8000
-      min_pressure: 58
 
 portfolio:
   initial_cash_usd: 10000

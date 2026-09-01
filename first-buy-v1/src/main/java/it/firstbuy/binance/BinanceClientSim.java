@@ -1,8 +1,9 @@
 package it.firstbuy.binance;
 
+import it.firstbuy.exchange.ExchangeClient;
 import it.firstbuy.model.*;
 
-public class BinanceClientSim implements BinanceClient {
+public class BinanceClientSim implements ExchangeClient {
 
     @Override
     public void placeOrder(TradeOrder order) {

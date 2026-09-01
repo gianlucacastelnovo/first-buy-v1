@@ -19,9 +19,12 @@ public class VerifySpikeCooldown {
     public enum Mode {
         STRICT,
         MOMENTUM,
-        PRESSURE,
+        PRESSURE,//3
         HYBRID,
-        HYBRID_AND, HYBRID_DELTA_SPIKE
+        HYBRID_AND,
+        HYBRID_OR,
+        HYBRID_DELTA_SPIKE,
+        HYBRID_DELTA_SPIKE_AND
     }
 
     private final Mode mode;
@@ -48,7 +51,7 @@ public class VerifySpikeCooldown {
     public boolean allow(SpikeEntry se, long now, Long cdUntil) {
 
         // Se cooldown non attivo → passa sempre
-        if (cdUntil == null || now >= cdUntil) {
+     if (cdUntil == null || now >= cdUntil) {
             return true;
         }
 
@@ -62,10 +65,19 @@ public class VerifySpikeCooldown {
 
             case PRESSURE:
                 return allowPressure(se);
+                
             case  HYBRID_AND:
                 return  allowHybridAnd(se);
+                
+            case  HYBRID_OR:
+            	
+                return  allowHybridOr(se);
+                
             case  HYBRID_DELTA_SPIKE:
                 return  allowHybriDeltaSpike(se);
+                
+            case  HYBRID_DELTA_SPIKE_AND:
+                return  allowHybriDeltaSpikeAnd(se);
             case HYBRID:
             default:
                 return allowHybrid(se);
@@ -103,12 +115,26 @@ public class VerifySpikeCooldown {
         // bypass se almeno uno dei due è forte
         return strongDelta && strongPressure;
     }
+    private boolean allowHybridOr(SpikeEntry se) {
+        boolean strongDelta = se.deltaPct >= spikeThreshold ;
+        boolean strongPressure = se.pressure >= pressureThreshold;
+        // bypass se almeno uno dei due è forte
+        return strongDelta || strongPressure;
+    }
     //INCREMENTALE
     private boolean allowHybriDeltaSpike(SpikeEntry se) {
-    	double sc=se.spikeCount==0?1:se.spikeCount;
+    	double sc=se.spikeCount==0?1:se.spikeCount+1;
         boolean strongDelta = se.deltaPct >= spikeThreshold * deltaFactor*sc;//ES 0,56 > 0.2 * 1.5 * 2 -->NO (considero prec spikecount)
         //boolean strongPressure = se.pressure >= pressureThreshold;
         // bypass se almeno uno dei due è forte
         return strongDelta;// && strongPressure;
+    }
+    
+    private boolean allowHybriDeltaSpikeAnd(SpikeEntry se) {
+    	double sc=se.spikeCount==0?1:se.spikeCount+1;
+        boolean strongDelta = se.deltaPct >= spikeThreshold * deltaFactor*sc;//ES 0,56 > 0.2 * 1.5 * 2 -->NO (considero prec spikecount)
+        boolean strongPressure = se.pressure >= pressureThreshold;
+        // bypass se almeno uno dei due è forte
+        return strongDelta&& strongPressure;
     }
 }

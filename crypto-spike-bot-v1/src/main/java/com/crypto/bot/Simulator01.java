@@ -153,7 +153,7 @@ public class Simulator01 {
         long now1 = System.currentTimeMillis();
         long periodMs = 2 * 60 * 1000;
 
-        long delay = periodMs - (now1 % periodMs);
+        long delay = periodMs - (now1 % periodMs);   
 
         
         sched.scheduleAtFixedRate(() -> { 
@@ -215,7 +215,7 @@ public class Simulator01 {
         if (se == null)
         	return;
   
-     // FILTER LAYER (anti-spam) se no scrive stesse righe spostare su ontarde
+     // FILTER LAYER (anti-spam) se no scrive stesse righe spostare su ontgtrade
         String sym = se.symbol;
         double dd = se.deltaPct;
         long now = System.currentTimeMillis();
@@ -228,11 +228,11 @@ public class Simulator01 {
 				return;
 
 			// filtro tempo (cooldown)
-			if (lt != null && (now - lt) < 300)
+			if (lt != null && (now - lt) < 1000)
 				return;
 			// END FILTER
 		}       
-        if (se != null && se.alert != null) {
+        if (se != null && se.alert != null&&  cfg.simulationId.equals("SIM-01")) {
 
             // console highlight rosso
             System.out.println("\u001B[31m" + "==================== ALERT ====================" + "\u001B[0m");
@@ -251,7 +251,7 @@ public class Simulator01 {
             }
         } else {
             if (d > cfg.thresholds.dump) {
-               // return; // DEVE PASASSAR SE NO NON DECREMENTO LO SPIKE TUTTI i delta negativi? verificare -->si poi pero' diminuisoc il count solo se cn  molto volume
+               return; // DEVE PASASSAR SE NO NON DECREMENTO LO SPIKE TUTTI i delta negativi? verificare -->si poi pero' diminuisoc il count solo se cn  molto volume
             }
         }
         //
