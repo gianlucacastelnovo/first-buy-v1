@@ -3,6 +3,7 @@ package com.crypto.bot.engine;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.Map;
 
@@ -27,7 +28,11 @@ public class BuyEngine {
 	 // =========================
 	 // SUGGESTION CONSTANTS
 	 // =========================
+    private volatile boolean compraAbilitato = false;//legge da file per capire sepuo' comprarenel caso di paniche metti   a 0  nel file
+    private volatile long ultimaLetturaCompra = 0;
 
+    private static final long COMPRA_CHECK_INTERVAL = 60_000L;
+    private static final String COMPRA_FILE = "C:\\work\\test\\try2buy_v1\\flags\\compra.txt";
 	 
     public BuyEngine(PortfolioEngine portfolio,         
                      Map<String, TradeRuleEntry> rules,
@@ -43,21 +48,28 @@ public class BuyEngine {
         this.ctx = ctx;
     }
 
-    public void setEquitySupplier(double equity) {
+    public PortfolioEngine getPortfolio() {
+		return portfolio;
+	}
+
+	public void setEquitySupplier(double equity) {
         this.equitySupplier = equity;
     }
 
 
     public boolean tryBuy(SpikeEntry se) {
-    	
+        // Acquisti consentiti solo se compra.txt contiene "1"
+        if (!isCompraAbilitato()) {
+            return false;
+        }
  
     	  double fixedUsd = se.volUSD; // Recuoera da config
     	    double cash = portfolio.cash;
 
-    	    if (cash < fixedUsd) {
-    	        //System.out.println("BUY {} denied: insufficient cash (have={}, need={})");
-    	        return false;
-    	    }
+//    	    if ( cash >= fixedUsd ) {
+//    	        //System.out.println("BUY {} denied: insufficient cash (have={}, need={})");
+//    	        return false;
+//    	    }
     	   
     	    
         String symbol = se.symbol;
@@ -115,6 +127,48 @@ public class BuyEngine {
         }
 
         return true;
+    }
+    
+    
+    private boolean isCompraAbilitato() {
+        long now = System.currentTimeMillis();
+
+        // Leggi il file al massimo una volta ogni minuto
+        if (now - ultimaLetturaCompra < COMPRA_CHECK_INTERVAL) {
+            return compraAbilitato;
+        }
+
+        ultimaLetturaCompra = now;
+
+        Path path = Paths.get(COMPRA_FILE);
+
+        // Se il file non esiste -> acquisti disabilitati
+        if (!Files.exists(path)) {
+            compraAbilitato = false;
+            return false;
+        }
+
+        try {
+            String contenuto = Files.readString(path).trim();
+
+            if ("1".equals(contenuto)) {
+                compraAbilitato = true;
+            } else {
+                // Qualsiasi valore diverso da 1 = niente acquisti
+                compraAbilitato = false;
+            }
+
+        } catch (Exception e) {
+            // In caso di errore, per sicurezza NON comprare
+            compraAbilitato = false;
+
+            System.err.println(
+                "[BUY] Errore nella lettura di " + COMPRA_FILE + ": "
+                + e.getMessage()
+            );
+        }
+
+        return compraAbilitato;
     }
     public static double adjustQty(double qty, double step) {
         return Math.floor(qty / step) * step;

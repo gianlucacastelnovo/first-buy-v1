@@ -71,12 +71,12 @@ public class SellEngine {
             return true;
         }
         
- 	   if(System.currentTimeMillis()-se.timestamp>600_000 && delta >=0.5)// dopo mezzor achiudo
- 	   {    close(symbol, lastPrice, delta, "AA"); // MX = Momentum Exhaustion
-	      return true;
-	    }
-	   if(System.currentTimeMillis()-se.timestamp>1200_000 && delta <=0.5)// dopo mezzor achiudo
- 	   {    close(symbol, lastPrice, delta, "AA"); // MX = Momentum Exhaustion
+// 	   if(System.currentTimeMillis()-se.timestamp>600_000 && delta >=0.5)// dopo mezzor achiudo
+// 	   {    close(symbol, lastPrice, delta, "SC"); // MX = Momentum Exhaustion
+//	      return true;
+//	    }
+	   if(System.currentTimeMillis()-se.timestamp>120_000 )//&& delta <=0.5 dopo mezzor achiudo
+ 	   {    close(symbol, lastPrice, delta, "SC"); // MX = Momentum Exhaustion
 	      return true;
 	    }
         return false;

@@ -24,7 +24,8 @@ public class VerifySpikeCooldown {
         HYBRID_AND,
         HYBRID_OR,
         HYBRID_DELTA_SPIKE,
-        HYBRID_DELTA_SPIKE_AND
+        HYBRID_DELTA_SPIKE_AND,
+        RESET
     }
 
     private final Mode mode;
@@ -57,7 +58,7 @@ public class VerifySpikeCooldown {
 
         // Cooldown attivo → applica strategia
         switch (mode) {
-            case STRICT:
+            case STRICT,RESET:
                 return allowStrict();
 
             case MOMENTUM:
@@ -78,7 +79,7 @@ public class VerifySpikeCooldown {
                 
             case  HYBRID_DELTA_SPIKE_AND:
                 return  allowHybriDeltaSpikeAnd(se);
-            case HYBRID:
+            case HYBRID:  allowHybrid(se);
             default:
                 return allowHybrid(se);
         }

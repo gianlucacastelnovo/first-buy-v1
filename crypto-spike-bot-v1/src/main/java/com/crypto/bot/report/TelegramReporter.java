@@ -36,7 +36,7 @@ public class TelegramReporter {
         telegram.send(msg);
     }
     public void sendClose(TradeClosed c, double deltaPct) {
-        String icon = c.reason.equals("TP") ? "🟣 TP" : c.reason.equals("SL")?"🔴 SL":"🔴🔴AA";
+        String icon = c.reason.equals("TP") ? "🟣 TP" : c.reason.equals("SL")?"🔴 SL":"🔴🔴SC";
 
         String msg = String.format(simulationId+
             "%s %s\n" +
@@ -143,7 +143,7 @@ public class TelegramReporter {
 
         // === OPEN POSITIONS ===
         if (snap.open == null || snap.open.isEmpty()) {
-            sb.append("\n_No open positions_\n");
+            sb.append("\n_No open positions_\n");return;
         } else {
             sb.append("\nOpen:\n");
             for (Position p : snap.open.values()) {

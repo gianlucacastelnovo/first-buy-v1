@@ -2,7 +2,10 @@ package it.firstbuy;
 
 import it.firstbuy.*;
 import it.firstbuy.config.*;
+import it.firstbuy.exchange.ExchangeClient;
+import it.firstbuy.exchange.OkxClientSim;
 import it.firstbuy.model.TradePosition;
+import it.firstbuy.okx.OkxClientLive;
 import it.firstbuy.service.*;
 import it.firstbuy.util.*;
 
@@ -69,7 +72,7 @@ public class MainOkx {
 
                 cfg = BotConfigLoader.loadFromFile(file, symbol);
 
-                OkxClient client =
+                ExchangeClient client =
                         cfg.simMode
                                 ? new OkxClientSim()
                                 : new OkxClientLive();
@@ -124,7 +127,7 @@ public class MainOkx {
 
                 cfg = BotConfigLoader.loadFromFile(file, symbol);
 
-                OkxClient client =
+                ExchangeClient client =
                         cfg.simMode
                                 ? new OkxClientSim()
                                 : new OkxClientLive();

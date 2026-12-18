@@ -13,21 +13,23 @@ public class TickHistory {
         this.windowMs = windowMs;
     }
 
-    public void addTick(double price) {
+    public synchronized void addTick(double price) {
         long now = System.currentTimeMillis();
         data.addLast(new Tick(now, price));
         prune(now);
     }
 
-    public void addTick(double price, double qty, Boolean buyAggressive) {
+    public synchronized void addTick(double price, double qty, Boolean buyAggressive) {
         long now = System.currentTimeMillis();
         data.addLast(new Tick(now, price, qty, buyAggressive));
         prune(now);
     }
 
-    private void prune(long now) {
+    private synchronized void prune(long now) {
         long cutoff = now - windowMs;
-        while (!data.isEmpty() && data.getFirst().ts < cutoff) {
+        while (!data.isEmpty() &&
+        		//data.getFirst()!=null &&
+        		data.getFirst().ts < cutoff) {
             data.removeFirst();
         }
     }

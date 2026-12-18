@@ -41,8 +41,8 @@ public class BotEngine {
     private final Map<String, Double> lastAskVol = new HashMap<>();
 
     private boolean dbgBook = false;
-    private boolean dbgSpike = false;
-    private boolean dbgSignal = false;
+    private boolean dbgSpike = true;
+    private boolean dbgSignal = true;
     private boolean dbgTick = false;
     
     private boolean sendBookFlag = false;
@@ -93,7 +93,7 @@ public class BotEngine {
 
             if (pct >= spikeThreshold) 
             	handleSpike(symbol, price, pct, sec, now);
-            else if (pct <= dumpThreshold) handleDump(symbol, price, pct, sec, now);
+            else if (pct <= -spikeThreshold) handleDump(symbol, price, pct, sec, now);
         }
     }
 

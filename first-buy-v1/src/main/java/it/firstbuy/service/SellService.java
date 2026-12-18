@@ -2,14 +2,15 @@ package it.firstbuy.service;
 
 import it.firstbuy.binance.BinanceClient;
 import it.firstbuy.config.BotConfig;
+import it.firstbuy.exchange.ExchangeClient;
 import it.firstbuy.model.*;
 
 public class SellService {
 
-    private final BinanceClient client;
+    private final ExchangeClient client;
 
-    public SellService(BinanceClient client) {
-        this.client = client;
+    public SellService(ExchangeClient client2) {
+        this.client = client2;
     }
 
     /**

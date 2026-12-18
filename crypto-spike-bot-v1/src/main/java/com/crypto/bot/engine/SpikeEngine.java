@@ -40,7 +40,7 @@ public void startTendenzaLogger() {
         long now = System.currentTimeMillis();
         long value = tendenza;    long value2 = tendenza2;    long value3 = tendenza3;    long value4 = tendenza4;
 
-        System.out.println("SUPERO THRSHOULD = " + value+"  PREDOMINANZA_buy = " + value2+ "PREDOMINANZA_vol_buy= " + value3+"  TICK sum BUYER-SELLER = " + value4);
+       // System.out.println("SUPERO THRSHOULD = " + value+"  PREDOMINANZA_buy = " + value2+ "PREDOMINANZA_vol_buy= " + value3+"  TICK sum BUYER-SELLER = " + value4);
 
         tendenzaMap.put(now, value);  tendenza2Map.put(now, value2);  tendenza3Map.put(now, value3);  tendenza4Map.put(now, value4);
         tendenza=0;  tendenza2=0;   tendenza3=0;  tendenza4=0;
@@ -127,7 +127,7 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
 
         // purge window (≈60s su feed 5s)
         long cutoff = now - this.windowMs;//60000
-        while (!window.isEmpty() && window.peekFirst().ts < cutoff) {
+        while (!window.isEmpty() &&  window.peekFirst()!=null && window.peekFirst().ts < cutoff) {
             window.removeFirst();
         }
 
@@ -290,7 +290,7 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
         return se;
     }
 
-    public SpikeEntry onTrade (TradeEvent te, BinanceWsBook bookWs) {
+    public synchronized  SpikeEntry onTrade (TradeEvent te, BinanceWsBook bookWs) {
 
         long now = te.ts;
 
@@ -314,8 +314,7 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
      // update last price for portfolio valuation
         updatePrice(te.symbol, te.price);
         SpikeEntry se = new SpikeEntry();
-        Direction dir = null;
-
+     
         se.dir = te.buyerMaker?Direction.SELL:Direction.BUY;   // O MEGLIO UN DUMP E UN PUMP
  
    
@@ -329,7 +328,7 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
 
         // purge finestra
         long cutoff = now - windowMs;
-        while (!window.isEmpty() && window.peekFirst().ts < cutoff) {
+        while (!window.isEmpty() && window.peekFirst()!=null && window.peekFirst().ts < cutoff) {
             window.removeFirst();
        // window.clear();
         }
@@ -337,7 +336,10 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
         if (window.size() < 3) {
             return null; // non abbastanza dati
         }
-
+        if ( window == null) {
+            // tutti glitch => reset o skip
+            return null;
+        }
         Tick first = window.peekFirst();//nukl
 
 
@@ -385,8 +387,8 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
         double minVolUsd =cfg.spikeFilter.resolveEntry(te.symbol).minVolUsd; // es. 1500
         double pressure=0;
         double total = buyVol + sellVol;
-        if (total < minVolUsd) {  pressure = 50.0; }
-         else 
+       // if (total < minVolUsd) {  pressure = 50.0; }
+         //else 
             pressure = (buyVol / total) * 100.0;
             
             if(buyVol>sellVol) tendenza3+=1;else  tendenza3-=1;
@@ -409,9 +411,7 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
 
             Long cdUntil = cooldownMap.get(te.symbol);//verificare se doppione nel verifier
 
-            if (!verifier.allow(se, now, cdUntil)) {
-                return null; // spike debole durante cooldown
-            }
+            if (!verifier.allow(se, now, cdUntil)) { return null; }// spike debole durante cooldown
 
             // Spike valido → set cooldown
             cooldownMap.put(te.symbol, now + cooldownMs);
@@ -593,10 +593,10 @@ public long tendenza4=0;//ultimo buyer simile a 2 ma spigoloso
 
             cooldownVerifiers.put(symbol, verifier);
 
-            System.out.printf(
-                "[CooldownInit-lazy] %s mode=%s cooldown=%s(%dms) deltaFactor=%.2f%n",
-                symbol, mode, entry.cooldown, cdMs, df
-            );
+//            System.out.printf(
+//                "[CooldownInit-lazy] %s mode=%s cooldown=%s(%dms) deltaFactor=%.2f%n",
+//                symbol, mode, entry.cooldown, cdMs, df
+//            );
         }
     }
 }

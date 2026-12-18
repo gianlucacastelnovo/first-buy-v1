@@ -12,7 +12,14 @@ import com.crypto.bot.ws.TradeEvent;
 
 public class PortfolioEngine {
 
-    Config cfg;
+    public Map<String, Double> getRealizedProfitBySymbol() {
+		return realizedProfitBySymbol;
+	}
+
+	public void setRealizedProfitBySymbol(Map<String, Double> realizedProfitBySymbol) {
+		this.realizedProfitBySymbol = realizedProfitBySymbol;
+	}
+	Config cfg;
     
     /** Identificativo della simulazione/portfolio corrente */
     public String simulationId;
@@ -35,6 +42,7 @@ public class PortfolioEngine {
 
     /** lastPrices aggiornato da handleTrade */
     public Map<String, Double> lastPrices = new HashMap<>();
+    public Map<String, Double> realizedProfitBySymbol = new HashMap<>();
     public Map<String, Double> getLastPrices() {
 		return lastPrices;
 	}
@@ -92,7 +100,15 @@ public class PortfolioEngine {
 
         // 1. calcolo realized abs
         double realized = p.qty * (price - p.entryPrice);
-
+//       if( getRealizedProfitBySymbol().get(symbol)!=null)
+//          getRealizedProfitBySymbol().put(symbol, realized+getRealizedProfitBySymbol().get(symbol)) ;else getRealizedProfitBySymbol().put(symbol, realized) ;//se ce'gia lo sommo
+        
+        // 2. aggiorno profitto realizzato cumulativo del simbolo  per teneretraccia performane symbolo
+        realizedProfitBySymbol.merge(
+                symbol,
+                realized,
+                Double::sum
+        );
         // 2. incasso cash
         double proceeds = p.qty * price;
         cash += proceeds;
@@ -106,14 +122,14 @@ public class PortfolioEngine {
         closed.put(symbol, p);
 
         // 5. aggiorno last price (non necessario ma consistente)
-       // lastPrices.put(symbol, price);
+        lastPrices.put(symbol, price);
     }
     
    public String getPorfolioName(){
     	return cfg.simulationId;
     }
    long riskWindow =3600_000; // 1000 * 60 * 60
-   public void onMarketTick(TradeEvent te) {
+   public synchronized  void onMarketTick(TradeEvent te) {
 	    Position pos = open.get(te.symbol);
 	    if (pos != null) {
 	        pos.updateCurrentPrice(te.price);

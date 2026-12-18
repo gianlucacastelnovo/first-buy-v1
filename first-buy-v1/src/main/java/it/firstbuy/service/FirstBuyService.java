@@ -5,16 +5,17 @@ import java.math.RoundingMode;
 
 import it.firstbuy.binance.BinanceClient;
 import it.firstbuy.config.BotConfig;
+import it.firstbuy.exchange.ExchangeClient;
 import it.firstbuy.model.Side;
 import it.firstbuy.model.TradeOrder;
 import it.firstbuy.model.TradePosition;
 
 public class FirstBuyService {
 
-    private final BinanceClient client;
+    private final ExchangeClient client;
 
-    public FirstBuyService(BinanceClient client) {
-        this.client = client;
+    public FirstBuyService(ExchangeClient client2) {
+        this.client = client2;
     }
 
     /**

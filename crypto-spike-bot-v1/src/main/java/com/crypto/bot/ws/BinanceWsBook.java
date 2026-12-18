@@ -25,7 +25,7 @@ public class BinanceWsBook {
 
     private final List<String> symbols;
     private final Listener listener;
-    private long throttleMs = 1000; // aggiorna max ogni 500 ms
+    private long throttleMs = 10000; // aggiorna max ogni 500 ms
     public interface Listener {
         void onBook(String symbol, double bid, double ask);
         void onError(Throwable t);

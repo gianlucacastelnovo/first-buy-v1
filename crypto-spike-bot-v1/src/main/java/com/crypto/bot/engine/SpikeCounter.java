@@ -18,7 +18,7 @@ public class SpikeCounter {
         this.cfg = cfg;
     }
 
-    public double onSpike(SpikeEntry se) {
+    public synchronized double onSpike(SpikeEntry se) {
 
         SpikeFilterEntry rule = resolveRule(se.symbol);
 
@@ -52,16 +52,17 @@ public class SpikeCounter {
 //        }
 
 
-        
+        if(st.lastTs<10000)st.lastTs=now ;
         long dt = now - st.lastTs;
 
-        // reset cluster se passa cooldown
+        // sepassa colldown resetto gli psike
         if (dt > cooldownMs) {
             st.count = 0;
         }
 
         // spike valida → increment
-        if(se.dir.equals(Direction.BUY))
+        //if(se.dir.equals(Direction.BUY))
+        	if(se.deltaPct > 0)
                  st.count += rule.increment;
         st.lastTs = now;
 

@@ -3,7 +3,7 @@ package it.firstbuy.exchange;
 import it.firstbuy.binance.BinanceClientLive;
 import it.firstbuy.binance.BinanceClientSim;
 import it.firstbuy.okx.OkxClientLive;
-import it.firstbuy.okx.OkxClientSim;
+
 
 public class ExchangeFactory {
 

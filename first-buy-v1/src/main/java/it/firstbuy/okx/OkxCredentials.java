@@ -11,9 +11,10 @@ public class OkxCredentials {
     private final String secretKey;
     private final String passphrase;
 
-    public OkxCredentials(String apiKey,
-                          String secretKey,
-                          String passphrase) {
+    public OkxCredentials(
+            String apiKey,
+            String secretKey,
+            String passphrase) {
 
         this.apiKey = apiKey;
         this.secretKey = secretKey;
@@ -24,12 +25,21 @@ public class OkxCredentials {
 
         Map<String, String> keys =
                 BotConfigLoader.loadKeyValueFile(
-                        Path.of("C:/work/test/try2buy_v1/okx.keys"));
+                        Path.of("C:/work/test/try2buy_v1/okx.keys")
+                );
 
         String apiKey = keys.get("API_KEY");
-        String secretKey = keys.get("SECRET_KEY");
+        String secretKey =keys.get("SECRET_KEY");
         String passphrase = keys.get("PASSPHRASE");
-
+        System.out.println("OKX CONFIG CHECK");
+        System.out.println("API_KEY presente : " +
+                (apiKey != null && !apiKey.isBlank()));
+        System.out.println("API_KEY lunghezza: " +
+                (apiKey == null ? 0 : apiKey.trim().length()));
+        System.out.println("SECRET presente  : " +
+                (secretKey != null && !secretKey.isBlank()));
+        System.out.println("PASSPHRASE presente: " +
+                (passphrase != null && !passphrase.isBlank()));
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException("API_KEY mancante");
         }
@@ -42,7 +52,11 @@ public class OkxCredentials {
             throw new IllegalStateException("PASSPHRASE mancante");
         }
 
-        return new OkxCredentials(apiKey, secretKey, passphrase);
+        return new OkxCredentials(
+                apiKey.trim(),
+                secretKey.trim(),
+                passphrase.trim()
+        );
     }
 
     public String getApiKey() {

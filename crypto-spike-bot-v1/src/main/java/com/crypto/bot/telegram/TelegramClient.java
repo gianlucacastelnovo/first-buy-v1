@@ -27,7 +27,7 @@ public class TelegramClient {
         sendInternal(text, 0);
     }
 
-    private void sendInternal(String text, int attempt) {
+    private synchronized void sendInternal(String text, int attempt) {
         try {
             String api = "https://api.telegram.org/bot" + token + "/sendMessage";
             String data = "chat_id=" + chatId +
@@ -54,10 +54,10 @@ public class TelegramClient {
                 System.err.println("[TG] sendMessage failed: HTTP " + code);
             }
 
-        } catch (Exception e) {
+        } catch (Exception e) {e.printStackTrace();
             if (attempt < 2) {
                 try {
-                    Thread.sleep(250L);
+                    Thread.sleep(1000L);
                 } catch (InterruptedException ignored) {}
                 sendInternal(text, attempt + 1);
             } else {
